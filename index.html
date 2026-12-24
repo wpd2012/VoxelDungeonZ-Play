@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#23362e">
+  <meta name="theme-color" content="transparent">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Voxel Dungeon Z">
@@ -11,8 +11,8 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/VoxelDungeonZ-Play/assets/favicon-WUGRRnWd.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/VoxelDungeonZ-Play/assets/apple-touch-icon-mffIqQXO.png">
   <title>Training Courtyard · Voxel Dungeon Z</title>
-  <script type="module" crossorigin src="/VoxelDungeonZ-Play/assets/index-DCMdIiyG.js"></script>
-  <link rel="stylesheet" crossorigin href="/VoxelDungeonZ-Play/assets/index-CV_joIcj.css">
+  <script type="module" crossorigin src="/VoxelDungeonZ-Play/assets/index-mxowf08u.js"></script>
+  <link rel="stylesheet" crossorigin href="/VoxelDungeonZ-Play/assets/index-DinSBPKs.css">
 </head>
 <body>
   <main id="game" aria-label="Voxel Dungeon Z training courtyard">
@@ -148,9 +148,13 @@
       </div>
     </div>
     <dialog id="travel-menu" class="plaque" aria-labelledby="travel-title">
-      <h2 id="travel-title">Travel to:</h2>
-      <div class="travel-choices"></div>
-      <button class="travel-cancel" type="button">Cancel</button>
+      <h2 id="travel-title">Stage Select</h2>
+      <div id="stage-grid" class="travel-stages" hidden></div>
+      <div id="travel-list" class="travel-choices"></div>
+      <div class="travel-actions">
+        <button class="travel-more" type="button">More</button>
+        <button class="travel-cancel" type="button">Cancel</button>
+      </div>
     </dialog>
     <dialog id="menu" class="plaque"><div class="eyebrow">Voxel Dungeon Z</div><h2>Paused</h2><p id="join-hint">Press Start on a free controller to join (up to four players). Enter adds P2 on the keyboard.</p><fieldset id="quality"><legend>Graphics quality</legend><label><input type="radio" name="quality" value="high">Medium</label><label><input type="radio" name="quality" value="ultra" checked>High</label><label><input type="radio" name="quality" value="fantastic">Ultra</label><label><input type="checkbox" id="floor-tile-lines">Floor tile lines</label><small>F1 Medium · F2 High · F3 Ultra · D-pad ← / →</small></fieldset>
       <fieldset id="mobile-display"><legend>Mobile display</legend>
