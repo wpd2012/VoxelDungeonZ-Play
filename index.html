@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#23362e">
+  <link rel="icon" type="image/png" sizes="32x32" href="/VoxelDungeonZ-Play/assets/favicon-WUGRRnWd.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/VoxelDungeonZ-Play/assets/apple-touch-icon-mffIqQXO.png">
+  <title>Training Courtyard · Voxel Dungeon Z</title>
+  <script type="module" crossorigin src="/VoxelDungeonZ-Play/assets/index-DWYuMm_e.js"></script>
+  <link rel="stylesheet" crossorigin href="/VoxelDungeonZ-Play/assets/index-B7KJbWe4.css">
+</head>
+<body>
+  <main id="game" aria-label="Voxel Dungeon Z training courtyard">
+    <canvas id="world" aria-label="Playable 3D courtyard. Move with WASD or arrow keys. Melee J. Hold Space and release for your equipped weapon’s mobility skill. Use K for Range and L for Skill. Hold to draw a bow, fire crossbows or charge magic. Press F to interact or cycle a spellbook, then K or L to equip a spell."></canvas>
+    <svg id="third-crosshair" viewBox="0 0 26 26" aria-hidden="true">
+      <path d="M13 2v5m0 12v5M2 13h5m12 0h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="13" cy="13" r="1.6" fill="currentColor"/>
+    </svg>
+    <header>
+      <div class="location plaque"><span class="crest" data-icon="crest"></span><div><div class="eyebrow">Voxel Dungeon Z</div><h1>Training Courtyard</h1></div></div>
+      <div class="utility">
+        <button id="camera-toggle" class="square plaque" type="button" aria-expanded="false" aria-controls="debug-camera">Camera<i aria-hidden="true"></i></button>
+        <section id="debug-camera" class="plaque" aria-label="Camera controls" hidden>
+          <label class="camera-bypass"><input id="camera-third-person" type="checkbox" aria-keyshortcuts="F12" aria-describedby="third-person-help"> Third Person (Experimental)</label>
+          <div id="third-person-help">Solo only. Turn with the mouse, right stick or a swipe on the game. Esc frees the mouse. Click the game to resume mouse-look.</div>
+          <fieldset id="third-person-adjustments" aria-label="Third-person camera settings" hidden>
+            <label for="third-sensitivity">Look sensitivity</label><output for="third-sensitivity"></output>
+            <input id="third-sensitivity" name="sensitivity" type="range" min="25" max="250" step="5">
+            <label for="third-distance">Distance</label><output for="third-distance"></output>
+            <input id="third-distance" name="distance" type="range" min="3.5" max="12" step="0.1">
+            <label for="third-fov">Vertical FOV</label><output for="third-fov"></output>
+            <input id="third-fov" name="fov" type="range" min="45" max="90" step="1">
+            <label for="third-shoulder">Shoulder view</label>
+            <select id="third-shoulder" name="shoulder">
+              <option value="0">Centered</option>
+              <option value="-1">Left</option>
+              <option value="1">Right</option>
+            </select>
+            <small>Scroll over the game to zoom in or out.</small>
+            <button id="third-reset" type="button">Reset camera settings</button>
+          </fieldset>
+          <label class="camera-bypass"><input id="camera-bypass" type="checkbox"> Bypass automatic camera</label>
+          <fieldset id="camera-adjustments" disabled>
+            <label for="camera-projection">Projection</label>
+            <select id="camera-projection">
+              <option value="orthographic">Orthographic</option>
+              <option value="perspective">Perspective</option>
+            </select>
+            <label id="camera-fov-label" for="camera-fov" hidden>Vertical FOV</label>
+            <output id="camera-fov-value" for="camera-fov" hidden></output>
+            <input id="camera-fov" type="range" min="5" max="150" step="0.1" hidden>
+            <div class="camera-presets" role="group" aria-label="Angle presets">
+              <button type="button" data-camera-yaw="0">0° yaw</button>
+              <button type="button" data-camera-yaw="90">90° yaw</button>
+              <button type="button" data-camera-tilt="90">Top-down</button>
+            </div>
+            <label for="camera-yaw">Yaw</label><output for="camera-yaw"></output>
+            <input id="camera-yaw" type="range" min="-180" max="180" step="1">
+            <label for="camera-tilt">Downward tilt</label><output for="camera-tilt"></output>
+            <input id="camera-tilt" type="range" min="10" max="90" step="1">
+            <label for="camera-zoom">Zoom</label><output for="camera-zoom"></output>
+            <input id="camera-zoom" type="range" min="25" max="300" step="1">
+            <label for="camera-pan-x">Pan left / right</label><output for="camera-pan-x"></output>
+            <input id="camera-pan-x" type="range" min="-60" max="60" step="0.5">
+            <label for="camera-pan-y">Pan up / down</label><output for="camera-pan-y"></output>
+            <input id="camera-pan-y" type="range" min="-60" max="60" step="0.5">
+            <button id="camera-reset" type="button">Reset view</button>
+          </fieldset>
+        </section>
+        <button id="inventory-toggle" class="square plaque" aria-label="P1 debug inventory" aria-expanded="false" aria-controls="debug-inventory" title="P1 debug inventory"><i></i></button><section id="debug-inventory" class="plaque" aria-label="P1 Debug Inventory" hidden><h2>P1 Debug Inventory</h2></section><button id="sound" class="square plaque" aria-label="Mute sound" title="Mute sound" data-icon="sound"></button><button id="pause" class="square plaque" aria-label="Pause game" title="Pause game (Esc)" data-icon="pause"></button></div>
+    </header>
+    <div class="world-label" id="dummy-label">Training Dummy</div>
+    <div id="quality-notice" class="plaque" role="status" hidden></div>
+    <div id="boss-hud" role="meter" aria-label="Boss health" aria-valuemin="0" aria-valuemax="100" hidden>
+      <div class="boss-name"></div>
+      <div class="boss-meter"><span class="boss-bar"></span></div>
+    </div>
+    <div id="respawn-notices" role="status"></div>
+    <div id="game-over" role="status" hidden>
+      <div class="plaque"><h2>Game Over</h2><p>Returning to the courtyard…</p></div>
+    </div>
+    <div id="area-clear" hidden>
+      <div class="confetti" aria-hidden="true"></div>
+      <div class="clear-banner plaque" role="status"></div>
+    </div>
+    <footer id="player-huds" aria-label="Player status and skills"></footer>
+    <template id="player-hud">
+      <div class="hotbar" role="group">
+        <div class="status-panel" role="group" aria-label="Player status">
+          <div class="status-row">
+            <span class="seat-tag"></span>
+            <button class="scanner-launch" type="button" aria-label="Open scanner" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M2 12h20"/><path d="M8 7h8v10H8z" opacity=".6"/></svg></button>
+            <span class="gem-count" hidden><span></span></span>
+            <span class="status-icons"><span class="armor-icon" hidden></span></span>
+            <span class="pet-status" role="meter" aria-label="Pet health" aria-valuemin="0" aria-valuemax="100" hidden>
+              <span class="pet-meter"><i></i></span>
+            </span>
+          </div>
+          <div class="health-meter" role="meter" aria-valuemin="0">
+            <i></i>
+          </div>
+        </div>
+        <button class="interact plaque" hidden>
+          <kbd>F</kbd>
+          <svg class="pickup-face" viewBox="0 0 32 32" role="img" focusable="false">
+            <circle cx="16" cy="16" r="14" fill="#202c33" stroke="currentColor" stroke-width="2"/>
+            <path class="x-mark" d="M10.5 9.5l11 13m0-13l-11 13" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+            <rect class="square-mark" x="10" y="10" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"/>
+          </svg>
+          <span></span>
+        </button>
+        <div class="hand-prompt plaque" role="group" aria-label="Equip to hand" hidden>
+          <div class="hand-heading">
+            <span class="pickup-spell-icon"></span><strong aria-live="polite"></strong>
+            <button type="button" class="pickup-cycle" aria-label="Switch spell" hidden>
+              <kbd></kbd><svg class="hand-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+              <svg class="cycle-arrows" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 6h14l-3-3m5 7H4l3 3"/></svg>
+            </button>
+          </div>
+          <div class="hand-choices">
+            <button type="button" data-hand-slot="bow"><kbd></kbd><svg class="hand-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5 19.2 18H4.8Z"/></svg><span>Range</span></button>
+            <button type="button" data-hand-slot="special"><kbd></kbd><svg class="hand-symbol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.2"/></svg><span>Skill</span></button>
+          </div>
+        </div>
+        <div class="actions" role="group" aria-label="Abilities"></div>
+        <div class="stamina" role="meter" aria-label="Stamina" aria-valuemin="0"></div>
+      </div>
+    </template>
+    <div id="stick" aria-label="Movement joystick"><i></i></div>
+    <button id="mobile-quick" type="button" aria-label="Quick actions" aria-expanded="false"><span data-icon="wheelInventory"></span>Quick</button>
+    <dialog id="travel-menu" class="plaque" aria-labelledby="travel-title">
+      <h2 id="travel-title">Travel to:</h2>
+      <div class="travel-choices"></div>
+      <button class="travel-cancel" type="button">Cancel</button>
+    </dialog>
+    <dialog id="menu" class="plaque"><div class="eyebrow">Voxel Dungeon Z</div><h2>Paused</h2><p id="join-hint">Press Start on a free controller to join (up to four players). Enter adds P2 on the keyboard.</p><fieldset id="quality"><legend>Graphics quality</legend><label><input type="radio" name="quality" value="high">Medium</label><label><input type="radio" name="quality" value="ultra" checked>High</label><label><input type="radio" name="quality" value="fantastic">Ultra</label><label><input type="checkbox" id="floor-tile-lines">Floor tile lines</label><small>F1 Medium · F2 High · F3 Ultra · D-pad ← / →</small></fieldset>
+      <fieldset id="aim-settings"><legend>Controls &amp; Aiming</legend>
+        <label><input type="checkbox" id="show-mobile-controls" data-aim="mobileControls"> Show Mobile Controls</label>
+        <label><input type="checkbox" data-aim="useKbMouse" checked> Keyboard &amp; mouse</label>
+        <label><input type="checkbox" data-aim="meleeLock" checked> Melee aim assist</label>
+        <label><input type="checkbox" data-aim="rangedAssist" checked> Ranged aim assist</label>
+      </fieldset>
+      <fieldset id="hud-settings"><legend>HUD</legend>
+        <label><input type="checkbox" id="show-damage-numbers" checked> Show damage numbers</label>
+      </fieldset>
+      <fieldset id="sun-settings"><legend>Sun angle</legend>
+        <label for="sun-preset">Preset</label>
+        <select id="sun-preset">
+          <option value="original">Base</option>
+          <option value="golden">Golden Hour</option>
+          <option value="high-noon">High Noon</option>
+          <option value="custom" disabled>Custom</option>
+        </select>
+        <label for="sun-direction">Direction</label><output id="sun-direction-value" for="sun-direction"></output>
+        <input id="sun-direction" type="range" min="0" max="359" step="1">
+        <label for="sun-height">Elevation</label><output id="sun-height-value" for="sun-height"></output>
+        <input id="sun-height" type="range" min="5" max="90" step="1">
+        <button type="button" id="sun-apply" disabled>Apply</button>
+      </fieldset>
+      <div id="controls"></div><button id="resume">Resume game</button> <button id="party">Join P2</button></dialog>
+    <div id="error" hidden></div>
+  </main>
+  <dialog id="card-binder" aria-labelledby="binder-title">
+    <div class="binder-shell">
+      <div class="binder-top">
+        <div class="binder-brand">
+          <svg viewBox="0 0 44 44" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path d="M12 37 5 11l9-3M32 37l7-26-9-3"/><path fill="#294e45" d="M13 4h18v34H13z"/>
+            <path fill="currentColor" stroke="none" d="m22 11 5 9-5 10-5-10z"/>
+          </svg>
+          <h2 id="binder-title">Binder</h2>
+        </div>
+        <div class="binder-equipped" role="group" aria-label="Equipped cards">
+          <button data-preview="hero"><span>Hero</span><i></i><strong></strong></button>
+          <button data-preview="melee"><span>Melee</span><i></i><strong></strong></button>
+          <button data-preview="range"><span>Range</span><i></i><strong></strong></button>
+          <button data-preview="armor"><span>Armor</span><i></i><strong></strong></button>
+          <button data-preview="skin"><span>Skin</span><i></i><strong></strong></button>
+          <button data-preview="pet"><span>Pets</span><i></i><strong></strong></button>
+        </div>
+        <div class="binder-seats" role="group" aria-label="Choose player"></div>
+        <button class="binder-lock" aria-pressed="false">Lock</button>
+        <button class="binder-close" aria-label="Close card binder" title="Close (F4 or Escape)"><kbd>F4</kbd> ×</button>
+      </div>
+      <div class="binder-book">
+        <section class="binder-catalog" aria-label="Card collection">
+          <div class="binder-tools">
+            <div class="binder-types" role="group" aria-label="Card type">
+              <button data-type="all">All cards</button>
+              <button data-type="melee">Melee</button>
+              <button data-type="range">Range</button>
+              <button data-type="armor">Armor</button>
+              <button data-type="skin">Skins</button>
+              <button data-type="pet">Pets</button>
+              <button data-type="hero">Heroes</button>
+            </div>
+            <div class="binder-libraries" role="group" aria-label="Card library">
+              <button data-library="VDZ">VDZ <span></span></button>
+              <button data-library="MDA">MDA <span></span></button>
+              <button data-library="All">All <span></span></button>
+            </div>
+          </div>
+          <div class="binder-filters">
+            <input class="binder-search" type="search" placeholder="Search name or card number" aria-label="Search cards" autocomplete="off">
+            <select class="binder-family" aria-label="Filter weapon family, range type, armor class, skin type or pet rank"></select>
+            <span class="binder-count" aria-live="polite"></span>
+          </div>
+          <div class="binder-grid" role="group" aria-label="Choose a card"></div>
+        </section>
+        <section class="binder-inspector" aria-label="Card details">
+          <div class="binder-details">
+            <div class="binder-heading">
+              <div class="binder-id"></div>
+              <h3></h3>
+              <div class="binder-origin"></div>
+            </div>
+            <div class="binder-stage">
+              <div class="binder-model">
+                <canvas aria-label="3D card preview. Drag to rotate."></canvas>
+              </div>
+              <div class="binder-options">
+                <button class="binder-helmet" aria-pressed="true" hidden>Helmet <kbd>H</kbd></button>
+                <button class="binder-form" hidden><span>Form</span> <kbd>Z</kbd></button>
+              </div>
+            </div>
+            <div class="binder-info" role="region" aria-label="Description and stats" tabindex="0">
+              <p class="binder-description"></p>
+              <dl></dl>
+            </div>
+          </div>
+          <div class="binder-status">
+            <div class="binder-feedback" role="status"></div>
+            <button class="binder-remove" hidden></button>
+          </div>
+          <button class="binder-scan"></button>
+        </section>
+        <form class="binder-manual">
+          <input aria-label="Exact QR or barcode payload" placeholder="VDZ ID or MDA barcode" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="128">
+          <button type="button" class="binder-camera" aria-label="Toggle card scanner" aria-pressed="false" title="Card scanner (S)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M2 12h20"/><path d="M8 7h8v10H8z" opacity=".6"/></svg></button>
+          <button type="submit">Scan code</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+  <template id="card-scanner">
+    <section class="card-scanner" aria-label="Card scanner">
+      <div class="scanner-bar">
+        <strong class="scanner-owner"></strong>
+        <button type="button" class="scanner-source">Use webcam</button>
+        <select class="scanner-camera" aria-label="Choose camera" hidden></select>
+        <button type="button" class="scanner-lock" aria-label="Lock scanner to player" aria-pressed="false" title="Lock scanner to this player">
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9h12v9H4zM10 12v3"/><path class="scanner-shackle" d="M6 9V6a4 4 0 0 1 8 0v3"/></svg>
+        </button>
+        <button type="button" class="scanner-close" aria-label="Close scanner">×</button>
+      </div>
+      <div class="scanner-feed">
+        <div class="scanner-frame">
+          <video muted playsinline disablepictureinpicture></video>
+          <div class="scanner-guide"><i></i><i></i><i></i><i></i><b></b></div>
+        </div>
+        <svg class="scanner-qr" viewBox="0 0 17 17" shape-rendering="crispEdges" aria-hidden="true">
+          <path fill="currentColor" fill-rule="evenodd" d="M1 1h6v6H1zM2 2v4h4V2zM3 3h2v2H3zM10 1h6v6h-6zM11 2v4h4V2zM12 3h2v2h-2zM1 10h6v6H1zM2 11v4h4v-4zM3 12h2v2H3zM8 1h1v3H8zM8 5h1v4H5V8h3zM1 8h3v1H1zM10 8h3v1h-3zM14 8h2v3h-1V9h-1zM8 10h2v2H8zM11 10h2v1h1v2h-1v-1h-2zM8 13h1v2h2v1H8zM10 13h2v1h-2zM12 15h3v1h-3zM15 12h1v2h-1z"/>
+        </svg>
+        <button type="button" class="scanner-retry" hidden>Retry</button>
+      </div>
+      <div class="scanner-strip">
+        <span class="scanner-status" role="status"></span>
+        <button type="button" class="scanner-book">Binder</button>
+      </div>
+    </section>
+  </template>
+</body>
+</html>
