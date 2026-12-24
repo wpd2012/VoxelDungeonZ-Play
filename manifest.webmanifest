@@ -1,0 +1,15 @@
+{
+  "name": "Voxel Dungeon Z",
+  "short_name": "Dungeon Z",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#23362e",
+  "theme_color": "#23362e",
+  "icons": [
+    { "src": "crest-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "crest-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
